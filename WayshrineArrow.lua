@@ -1191,6 +1191,9 @@ local function OnAddOnLoaded(_, addonName)
     characterSV = ZO_SavedVars:NewCharacterIdSettings("WayshrineArrow_Saved", 1, nil, CHARACTER_DEFAULTS, GetWorldName())
     data = accountSV
     sv = characterSV.useAccountWide and accountSV or characterSV
+    -- test builds allowed a tilt up to 75 degrees
+    accountSV.tilt = zo_clamp(accountSV.tilt, 0, MAX_EDGE_TILT)
+    characterSV.tilt = zo_clamp(characterSV.tilt, 0, MAX_EDGE_TILT)
     -- map scales from 0.1.0 have no anchor and may have been measured across a building door: measure again
     for mapId, entry in pairs(data.mapScale) do
         if entry.worldX == nil then
