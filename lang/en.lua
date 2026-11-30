@@ -58,12 +58,12 @@ local strings = {
     SI_WAYSHRINEARROW_OPT_SHOW_NAME = "Show wayshrine name",
     SI_WAYSHRINEARROW_OPT_SHOW_STATUS = "Show status (known / unknown)",
     SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE = "Show distance",
-    SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE_TT = "The distance is measured while you move. On a new map it appears after a few steps.",
+    SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE_TT = "Straight-line distance to the wayshrine.",
     SI_WAYSHRINEARROW_OPT_KNOWN_COLOR = "Color for known wayshrines",
     SI_WAYSHRINEARROW_OPT_UNKNOWN_COLOR = "Color for unknown wayshrines",
     SI_WAYSHRINEARROW_OPT_HIDE_COMBAT = "Hide in combat",
     SI_WAYSHRINEARROW_OPT_HIDE_NEAR = "Hide when closer than (m)",
-    SI_WAYSHRINEARROW_OPT_HIDE_NEAR_TT = "0 = never hide. Needs the distance, so it works after a few steps on a new map.",
+    SI_WAYSHRINEARROW_OPT_HIDE_NEAR_TT = "0 = never hide.",
     SI_WAYSHRINEARROW_OPT_INFO = "The arrow is hidden in delves, public and group dungeons, arenas, the Infinite Archive, trials, battlegrounds, houses and inside buildings entered through a door (inns, banks, shops ...).",
 }
 

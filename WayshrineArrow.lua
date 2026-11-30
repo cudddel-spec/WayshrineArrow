@@ -304,10 +304,26 @@ local function Calibrate(mapId, px, py, worldX, worldZ)
     end
 end
 
-local function GetDistanceMeters(mapId, normalizedDist)
+-- The map scale the game reports: two world positions 100 m apart, converted to map coordinates. Available right
+-- after arriving, before the player has walked. Cached for the session, the measured scale is preferred.
+local gameScale = {}   -- [mapId] = world cm per normalized map unit, or false if the game reports none
+local GAME_SCALE_STEP = 10000   -- cm
+
+local function GetGameScale(mapId, zoneId, worldX, worldY, worldZ)
+    if gameScale[mapId] == nil then
+        local x1, y1 = GetNormalizedWorldPosition(zoneId, worldX, worldY, worldZ)
+        local x2, y2 = GetNormalizedWorldPosition(zoneId, worldX + GAME_SCALE_STEP, worldY, worldZ)
+        local span = x1 and x2 and Distance(x1, y1, x2, y2) or 0
+        gameScale[mapId] = span > 0 and GAME_SCALE_STEP / span or false
+    end
+    return gameScale[mapId] or nil
+end
+
+local function GetDistanceMeters(mapId, normalizedDist, zoneId, worldX, worldY, worldZ)
     local entry = data.mapScale[mapId]
-    if entry then
-        return normalizedDist * entry.ratio / 100
+    local ratio = entry and entry.ratio or GetGameScale(mapId, zoneId, worldX, worldY, worldZ)
+    if ratio then
+        return normalizedDist * ratio / 100
     end
 end
 
@@ -453,7 +469,7 @@ local function OnUpdate()
         HideArrow()
         return
     end
-    local _, worldX, worldY, worldZ = GetUnitRawWorldPosition("player")
+    local zoneId, worldX, worldY, worldZ = GetUnitRawWorldPosition("player")
     UpdateIndoor(mapId, worldX, worldY, worldZ)
     if indoor or CheckInterior(mapId, px, py, worldX, worldZ) then
         HideArrow()
@@ -466,7 +482,7 @@ local function OnUpdate()
         HideArrow()
         return
     end
-    local meters = GetDistanceMeters(mapId, dist)
+    local meters = GetDistanceMeters(mapId, dist, zoneId, worldX, worldY, worldZ)
     if sv.hideNear > 0 and meters and meters < sv.hideNear then
         HideArrow()
         return
@@ -789,8 +805,11 @@ local function PrintDebug()
         rawZoneId, rawY, zoneId, worldY))
     Print(string.format("loading screens %d, last zone change %s", activationCount, lastZoneChange))
     Print(string.format("indoor %s, last door %s", indoor and ("yes (" .. indoor.name .. ")") or "no", lastDoor))
-    Print(string.format("player %.4f / %.4f, heading %.2f, camera %.2f, scale %s",
-        px, py, heading, GetPlayerCameraHeading(), scale and string.format("%.0f (span %.3f)", scale.ratio, scale.span) or "-"))
+    local _, rawX, rawHeight, rawZ = GetUnitRawWorldPosition("player")
+    local game = GetGameScale(GetCurrentMapId(), rawZoneId, rawX, rawHeight, rawZ)
+    Print(string.format("player %.4f / %.4f, heading %.2f, camera %.2f, scale %s, game scale %s",
+        px, py, heading, GetPlayerCameraHeading(), scale and string.format("%.0f (span %.3f)", scale.ratio, scale.span) or "-",
+        game and string.format("%.0f", game) or "-"))
     -- the camera's right vector stays horizontal, also when looking straight up or down
     Set3DRenderSpaceToCurrentCamera(CAMERA_CONTROL_NAME)
     local rightX, rightY, rightZ = cameraControl:Get3DRenderSpaceRight()

@@ -57,12 +57,12 @@ local strings = {
     SI_WAYSHRINEARROW_OPT_SHOW_NAME = "Namen des Wegschreins anzeigen",
     SI_WAYSHRINEARROW_OPT_SHOW_STATUS = "Status anzeigen (bekannt / unbekannt)",
     SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE = "Entfernung anzeigen",
-    SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE_TT = "Die Entfernung wird beim Laufen vermessen. Auf einer neuen Karte erscheint sie nach ein paar Schritten.",
+    SI_WAYSHRINEARROW_OPT_SHOW_DISTANCE_TT = "Entfernung in Luftlinie zum Wegschrein.",
     SI_WAYSHRINEARROW_OPT_KNOWN_COLOR = "Farbe für bekannte Wegschreine",
     SI_WAYSHRINEARROW_OPT_UNKNOWN_COLOR = "Farbe für unbekannte Wegschreine",
     SI_WAYSHRINEARROW_OPT_HIDE_COMBAT = "Im Kampf ausblenden",
     SI_WAYSHRINEARROW_OPT_HIDE_NEAR = "Ausblenden näher als (m)",
-    SI_WAYSHRINEARROW_OPT_HIDE_NEAR_TT = "0 = nie ausblenden. Braucht die Entfernung, wirkt auf einer neuen Karte also erst nach ein paar Schritten.",
+    SI_WAYSHRINEARROW_OPT_HIDE_NEAR_TT = "0 = nie ausblenden.",
     SI_WAYSHRINEARROW_OPT_INFO = "In Gewölben, öffentlichen Verliesen, Gruppenverliesen, Arenen, dem Endlosen Archiv, Prüfungen, Schlachtfeldern, Häusern und in Gebäuden hinter einer Tür (Gasthäuser, Banken, Läden ...) wird der Pfeil nicht angezeigt.",
 }
 

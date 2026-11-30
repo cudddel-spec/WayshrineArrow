@@ -55,9 +55,6 @@ Commands (keywords are English in every language):
   /wsarrow help                   all commands
   /wsarrow debug                  information for bug reports
 
-The distance is measured from your own movement, so on a map you have not
-walked on yet it appears after a few steps.
-
 Buildings are recognized by their door. If a character logs in inside a
 building for the very first time, the arrow is shown until you walk out and
 in once; after that it is remembered, also across logins.
@@ -113,9 +110,6 @@ Befehle (die Schlüsselwörter sind in jeder Sprache englisch):
   /wsarrow settings               Einstellungsmenü (braucht LibAddonMenu-2.0)
   /wsarrow help                   alle Befehle
   /wsarrow debug                  Angaben für Fehlermeldungen
-
-Die Entfernung wird aus deiner eigenen Bewegung vermessen; auf einer Karte,
-auf der du noch nicht gelaufen bist, erscheint sie nach ein paar Schritten.
 
 Gebäude werden an ihrer Tür erkannt. Loggt sich ein Charakter zum allerersten
 Mal in einem Gebäude ein, bleibt der Pfeil sichtbar, bis du einmal hinaus- und

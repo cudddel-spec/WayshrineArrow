@@ -3,6 +3,7 @@
 [*]Fixed: the tilted 3D arrow looked darker than the chosen color, because its edge was drawn on top of it.
 [*]Lighter, thinner outline and a slightly lighter edge.
 [*]Fixed: seen from below (looking up), the arrow looked as if it pointed backwards; its edge is now drawn above it.
+[*]Fixed: on a map you had not walked on yet, the distance (and "Hide when closer than") only worked after a few steps, so the arrow showed right after traveling to a wayshrine. The map scale now comes from the game right away.
 [/LIST]
 
 [B]0.2.0[/B]
