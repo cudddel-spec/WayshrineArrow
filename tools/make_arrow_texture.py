@@ -16,8 +16,8 @@ import zlib
 SIZE = 128
 MIP_LEVELS = 2            # only the largest mipmaps: on a tilted control the game picks far too small ones
 SAMPLES = 8               # supersampling per axis for smooth edges
-RIM_WIDTH = 0.035         # width of the darker rim, relative to the texture size
-RIM_GRAY = 0.35           # brightness of the rim (multiplied with the arrow color in game)
+RIM_WIDTH = 0.025         # width of the darker rim, relative to the texture size
+RIM_GRAY = 0.55           # brightness of the rim (multiplied with the arrow color in game)
 
 # tip, right corner, notch, left corner (x to the right, y down, 0..1)
 POLYGON = [(0.5, 0.06), (0.84, 0.88), (0.5, 0.70), (0.16, 0.88)]

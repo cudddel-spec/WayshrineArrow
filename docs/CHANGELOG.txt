@@ -1,3 +1,9 @@
+[B]0.2.1[/B]
+[LIST]
+[*]Fixed: the tilted 3D arrow looked darker than the chosen color, because its edge was drawn on top of it.
+[*]Lighter, thinner outline and a slightly lighter edge.
+[/LIST]
+
 [B]0.2.0[/B]
 [LIST]
 [*]3D arrow: it lies flat and turns in the horizontal plane, with a visible edge. The tilt follows the camera: looking down shows it from above, looking up from below. New setting "3D tilt" (0 = flat 2D arrow as before), also /wsarrow tilt <0-70>.

@@ -5,7 +5,7 @@ local WA = WayshrineArrow
 
 local ADDON_NAME = "WayshrineArrow"
 WA.name = ADDON_NAME
-WA.version = "0.2.0"
+WA.version = "0.2.1"
 
 local EM = EVENT_MANAGER
 local UPDATE_NAME = ADDON_NAME .. "_Update"
@@ -25,7 +25,7 @@ local ARROW_TEXTURE = "WayshrineArrow/textures/arrow.dds"   -- made by tools/mak
 local BODY_TEXTURE = "WayshrineArrow/textures/arrow_body.dds"   -- same shape without rim, for the side
 -- many close copies in one color form one continuous side (different colors would show as stripes)
 local SHADOW_COUNT = 8
-local SHADOW_SHADE = 0.4   -- color factor of the side
+local SHADOW_SHADE = 0.45  -- color factor of the side
 local THICKNESS = 0.12                             -- thickness of the arrow body relative to its size
 local TILT_STEP = 0.5                              -- degrees, smaller changes are not applied
 local FLIP_PITCH = 30                              -- degrees of looking up where the arrow turns to a view from below
@@ -76,6 +76,7 @@ local accountSV, characterSV
 local sv     -- settings in use: accountSV or characterSV
 local data   -- account-wide data: accountSV
 local window, content, backdrop, arrow, label
+local sideWindow, sideContent   -- the copies forming the side, in a window drawn below the arrow
 local planes = {}    -- tilted planes: [1] holds the arrow, the others the shadow copies
 local shadows = {}   -- shadow copies of the arrow texture, top to bottom
 local cameraControl  -- 3D render space that reads the camera orientation
@@ -328,6 +329,11 @@ local function SetText(text)
     end
 end
 
+local function SetContentHidden(hidden)
+    content:SetHidden(hidden)
+    sideContent:SetHidden(hidden)
+end
+
 local function SetArrowRotation(angle)
     arrow:SetTextureRotation(angle)
     for i = 1, #shadows do
@@ -357,8 +363,9 @@ function ApplyTilt(degrees)
         local plane = planes[i]
         local offsetY = thickness * (i - 1) / #shadows
         plane:ClearAnchors()
-        plane:SetAnchor(TOPLEFT, content, TOPLEFT, 0, offsetY)
-        plane:SetAnchor(BOTTOMRIGHT, content, BOTTOMRIGHT, 0, offsetY)
+        local parent = plane:GetParent()
+        plane:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, offsetY)
+        plane:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, offsetY)
         plane:SetTransformRotationX(tilt)
         plane:SetHidden(i > 1 and degrees == 0)
     end
@@ -393,7 +400,7 @@ local function GetCameraTilt()
 end
 
 local function ShowPlaceholder()
-    content:SetHidden(false)
+    SetContentHidden(false)
     ApplyTilt(sv.tilt)
     SetArrowRotation(0)
     SetArrowColor(1, 1, 1, 1)
@@ -401,7 +408,7 @@ local function ShowPlaceholder()
 end
 
 local function HideArrow()
-    content:SetHidden(true)
+    SetContentHidden(true)
 end
 
 local function BuildText(node, meters)
@@ -468,7 +475,7 @@ local function OnUpdate()
     local color = node.known and sv.knownColor or sv.unknownColor
     SetArrowColor(unpack(color))
     SetText(BuildText(node, meters))
-    content:SetHidden(false)
+    SetContentHidden(false)
 end
 
 local function ApplyLayout()
@@ -478,6 +485,7 @@ local function ApplyLayout()
     window:SetAnchor(CENTER, GuiRoot, CENTER, sv.posX, sv.posY)
     -- on the content, not the window: the HUD fade fragment animates the window alpha back to 1
     content:SetAlpha(sv.alpha)
+    sideContent:SetAlpha(sv.alpha)
     appliedTilt = nil
     ApplyTilt(sv.tilt)
     label:SetFont(string.format("$(BOLD_FONT)|%d|soft-shadow-thick", sv.fontSize))
@@ -497,7 +505,7 @@ end
 local function CreateControls()
     window = WINDOW_MANAGER:CreateTopLevelWindow("WayshrineArrow_Window")
     window:SetClampedToScreen(true)
-    window:SetDrawTier(DT_LOW)
+    window:SetDrawTier(DT_MEDIUM)
     window:SetHandler("OnMoveStop", SavePosition)
 
     backdrop = WINDOW_MANAGER:CreateControl("WayshrineArrow_WindowBackdrop", window, CT_BACKDROP)
@@ -511,16 +519,25 @@ local function CreateControls()
     content:SetAnchorFill(window)
     content:SetHidden(true)
 
-    -- planes[1] holds the arrow, planes[2..] the shadow copies; anchors and tilt are set in ApplyLayout.
-    -- Created from the deepest copy up to the arrow, so that the arrow is drawn last, on top.
-    for i = SHADOW_COUNT + 1, 1, -1 do
-        local plane = WINDOW_MANAGER:CreateControl("WayshrineArrow_WindowPlane" .. i, content, CT_CONTROL)
+    -- Tilted controls do not keep their draw levels: the copies covered the arrow. They live in a window of a
+    -- lower draw tier instead, which is always drawn before the arrow.
+    sideWindow = WINDOW_MANAGER:CreateTopLevelWindow("WayshrineArrow_SideWindow")
+    sideWindow:SetDrawTier(DT_LOW)
+    sideWindow:SetMouseEnabled(false)
+    sideWindow:SetAnchor(TOPLEFT, window, TOPLEFT)
+    sideWindow:SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT)
+    sideContent = WINDOW_MANAGER:CreateControl("WayshrineArrow_SideWindowContent", sideWindow, CT_CONTROL)
+    sideContent:SetAnchorFill(sideWindow)
+    sideContent:SetHidden(true)
+
+    -- planes[1] holds the arrow, planes[2..] the copies; anchors and tilt are set in ApplyTilt
+    for i = 1, SHADOW_COUNT + 1 do
+        local parent = i == 1 and content or sideContent
+        local plane = WINDOW_MANAGER:CreateControl("WayshrineArrow_WindowPlane" .. i, parent, CT_CONTROL)
         plane:SetTransformNormalizedOriginPoint(0.5, 0.5)
-        plane:SetDrawLevel(SHADOW_COUNT + 1 - i)
         local texture = WINDOW_MANAGER:CreateControl("WayshrineArrow_WindowArrow" .. i, plane, CT_TEXTURE)
         texture:SetAnchorFill(plane)
         texture:SetTexture(i == 1 and ARROW_TEXTURE or BODY_TEXTURE)
-        texture:SetDrawLevel(SHADOW_COUNT + 1 - i)
         planes[i] = plane
         if i == 1 then
             arrow = texture
@@ -530,7 +547,6 @@ local function CreateControls()
     end
 
     label = WINDOW_MANAGER:CreateControl("WayshrineArrow_WindowLabel", content, CT_LABEL)
-    label:SetDrawLevel(SHADOW_COUNT + 2)
 
     cameraControl = WINDOW_MANAGER:CreateControl(CAMERA_CONTROL_NAME, window, CT_TEXTURE)
     cameraControl:SetMouseEnabled(false)
@@ -540,9 +556,11 @@ local function CreateControls()
     label:SetColor(1, 1, 1, 1)
 
     -- visible only in the normal game view (and the HUD with mouse cursor, needed for moving)
-    local fragment = ZO_HUDFadeSceneFragment:New(window)
-    HUD_SCENE:AddFragment(fragment)
-    HUD_UI_SCENE:AddFragment(fragment)
+    for _, control in ipairs({ window, sideWindow }) do
+        local fragment = ZO_HUDFadeSceneFragment:New(control)
+        HUD_SCENE:AddFragment(fragment)
+        HUD_UI_SCENE:AddFragment(fragment)
+    end
 end
 
 ------------------------------------------------------------------------------------------------

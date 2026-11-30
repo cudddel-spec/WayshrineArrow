@@ -1,4 +1,4 @@
-WayshrineArrow 0.2.0
+WayshrineArrow 0.2.1
 ====================
 
 AI disclosure: The code of this addon was written with the help of an AI
