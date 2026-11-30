@@ -349,8 +349,9 @@ local function SetArrowColor(r, g, b, a)
     end
 end
 
--- 3D look: tilt every plane, stack the shadow copies below the arrow (on screen, so it also works
--- without perspective) and move the text up to the visible bottom of the tilted arrow
+-- 3D look: tilt every plane, stack the shadow copies on screen (so it also works without perspective) and move
+-- the text up to the visible bottom of the tilted arrow. Seen from above (below 90 degrees) the body of the arrow
+-- lies below its face, so the side shows below it; seen from below (above 90 degrees) the body lies above the face.
 local appliedTilt   -- degrees, to skip unchanged updates
 
 function ApplyTilt(degrees)
@@ -359,9 +360,11 @@ function ApplyTilt(degrees)
     local size = sv.arrowSize
     local tilt = math.rad(degrees)
     local thickness = size * THICKNESS * math.sin(tilt)
+    local fromBelow = degrees > 90
     for i = 1, #planes do
         local plane = planes[i]
         local offsetY = thickness * (i - 1) / #shadows
+        if fromBelow then offsetY = -offsetY end
         plane:ClearAnchors()
         local parent = plane:GetParent()
         plane:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, offsetY)
@@ -371,7 +374,8 @@ function ApplyTilt(degrees)
     end
     label:ClearAnchors()
     -- above 90 degrees the arrow is seen from below, upside down, at the same visible height
-    label:SetAnchor(TOP, content, BOTTOM, 0, 2 + thickness - size * (1 - math.abs(math.cos(tilt))) / 2)
+    local sideBelow = fromBelow and 0 or thickness
+    label:SetAnchor(TOP, content, BOTTOM, 0, 2 + sideBelow - size * (1 - math.abs(math.cos(tilt))) / 2)
 end
 
 -- Degrees the camera looks up (negative: down).
