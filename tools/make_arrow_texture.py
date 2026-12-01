@@ -1,4 +1,4 @@
-"""Draws the arrow textures (uncompressed 32-bit BGRA DDS):
+"""Draws the arrow textures (DDS, DXT5 compressed as ESOUI recommends):
   textures/arrow.dds       the arrow, white with a darker rim
   textures/arrow_body.dds  the same shape without rim, for the copies that form the side of the arrow
 
@@ -7,6 +7,9 @@ Usage (from the repository folder):  python tools/make_arrow_texture.py [preview
 The arrow is a navigation arrow pointing up (north), white with a darker rim, so the addon can tint it with
 SetColor. It has no light direction drawn in: the texture is rotated freely, and a drawn highlight would turn
 with it (seen from below when the arrow points backwards). The 3D look comes from the addon (tilt and copies).
+
+The textures are only gray with alpha, so the DXT5 color endpoints lie on the gray line. The written file is decoded
+again and compared with the drawing; the preview shows the decoded texture.
 """
 import os
 import struct
@@ -76,7 +79,8 @@ def draw(points, rim_gray):
                             coverage += 1
                             gray_sum += rim_gray if edge_distance(points, x, y) < RIM_WIDTH else 1.0
             n = SAMPLES * SAMPLES
-            line.append((gray_sum / coverage if coverage else 0.0, coverage / n))
+            # transparent pixels get the edge brightness, so filtering at the edge does not blend in black
+            line.append((gray_sum / coverage if coverage else rim_gray, coverage / n))
         pixels.append(line)
     return pixels
 
@@ -89,33 +93,89 @@ def downsample(pixels):
         for col in range(size):
             block = [pixels[2 * row + r][2 * col + c] for r in (0, 1) for c in (0, 1)]
             alpha = sum(a for _, a in block)
-            gray = sum(g * a for g, a in block) / alpha if alpha else 0.0
+            gray = sum(g * a for g, a in block) / alpha if alpha else sum(g for g, _ in block) / 4
             line.append((gray, alpha / 4))
         result.append(line)
     return result
 
 
-def to_bgra(pixels):
+def to_565(gray):
+    """16-bit color of a gray value 0..255 and the gray it decodes to."""
+    r, g = round(gray * 31 / 255), round(gray * 63 / 255)
+    return (r << 11) | (g << 5) | r, (r * 255 / 31 * 2 + g * 255 / 63) / 3
+
+
+def alpha_palette(a0, a1):
+    # codes 0 and 1 are a0 and a1, codes 2..7 lie between them
+    return [a0, a1] + [((8 - i) * a0 + (i - 1) * a1) / 7 for i in range(2, 8)]
+
+
+def encode_block(block):
+    """DXT5 block of 16 (gray, alpha) pairs (0..255): 8 bytes alpha, 8 bytes color."""
+    alphas = [a for _, a in block]
+    a0, a1 = max(alphas), min(alphas)
+    alpha_bits = 0
+    if a0 != a1:
+        palette = alpha_palette(a0, a1)
+        for i, a in enumerate(alphas):
+            alpha_bits |= min(range(8), key=lambda c: abs(palette[c] - a)) << (3 * i)
+
+    visible = [g for g, a in block if a > 0] or [g for g, _ in block]
+    color0, gray0 = to_565(max(visible))
+    color1, gray1 = to_565(min(visible))
+    # DXT5 always uses four colors: color0, color1 and two between them
+    palette = [gray0, gray1, (2 * gray0 + gray1) / 3, (gray0 + 2 * gray1) / 3]
+    color_bits = 0
+    for i, (gray, _) in enumerate(block):
+        color_bits |= min(range(4), key=lambda c: abs(palette[c] - gray)) << (2 * i)
+    return struct.pack("<BB", a0, a1) + alpha_bits.to_bytes(6, "little") + struct.pack("<HHI", color0, color1, color_bits)
+
+
+def to_dxt5(pixels):
+    size = len(pixels)
     data = bytearray()
-    for line in pixels:
-        for gray, alpha in line:
-            g = round(gray * 255)
-            data += bytes((g, g, g, round(alpha * 255)))
+    for by in range(0, size, 4):
+        for bx in range(0, size, 4):
+            block = [(round(pixels[by + y][bx + x][0] * 255), round(pixels[by + y][bx + x][1] * 255))
+                     for y in range(4) for x in range(4)]
+            data += encode_block(block)
     return bytes(data)
 
 
-def write_dds(path, levels):
-    size = len(levels[0])
-    flags = 0x1 | 0x2 | 0x4 | 0x8 | 0x1000 | 0x20000      # caps, height, width, pitch, pixel format, mipmap count
-    pixel_format = struct.pack("<8I", 32, 0x41, 0, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
+def decode_dxt5(data, size):
+    """Rows of (gray, alpha) pairs (0..1) of one level, to check the encoder."""
+    pixels = [[None] * size for _ in range(size)]
+    blocks = size // 4
+    for index in range(blocks * blocks):
+        chunk = data[16 * index:16 * index + 16]
+        a0, a1 = chunk[0], chunk[1]
+        alpha_bits = int.from_bytes(chunk[2:8], "little")
+        alphas = alpha_palette(a0, a1)
+        color0, color1, color_bits = struct.unpack("<HHI", chunk[8:16])
+        grays = []
+        for color in (color0, color1):
+            r, g = color >> 11, (color >> 5) & 63
+            grays.append((r * 255 / 31 * 2 + g * 255 / 63) / 3)
+        colors = grays + [(2 * grays[0] + grays[1]) / 3, (grays[0] + 2 * grays[1]) / 3]
+        by, bx = divmod(index, blocks)
+        for i in range(16):
+            gray = colors[(color_bits >> (2 * i)) & 3]
+            alpha = alphas[(alpha_bits >> (3 * i)) & 7] if a0 != a1 else a0
+            pixels[4 * by + i // 4][4 * bx + i % 4] = (gray / 255, alpha / 255)
+    return pixels
+
+
+def write_dds(path, encoded, size):
+    flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x20000 | 0x80000  # caps, height, width, pixel format, mipmaps, linear size
+    pixel_format = struct.pack("<2I4s5I", 32, 0x4, b"DXT5", 0, 0, 0, 0, 0)
     caps = 0x1000 | 0x8 | 0x400000                        # texture, complex, mipmap
-    header = struct.pack("<7I", 124, flags, size, size, size * 4, 0, len(levels)) + b"\0" * 44 \
+    header = struct.pack("<7I", 124, flags, size, size, len(encoded[0]), 0, len(encoded)) + b"\0" * 44 \
         + pixel_format + struct.pack("<5I", caps, 0, 0, 0, 0)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
         f.write(b"DDS " + header)
-        for level in levels:
-            f.write(to_bgra(level))
+        for level in encoded:
+            f.write(level)
 
 
 def write_png(path, pixels, background=(90, 120, 160)):
@@ -144,10 +204,15 @@ def main():
         levels = [draw(points, rim_gray)]
         while len(levels) < MIP_LEVELS:
             levels.append(downsample(levels[-1]))
-        write_dds(path, levels)
-        print(f"Wrote {path} ({SIZE}x{SIZE}, {len(levels)} mipmap levels)")
+        encoded = [to_dxt5(level) for level in levels]
+        write_dds(path, encoded, SIZE)
+        decoded = decode_dxt5(encoded[0], SIZE)
+        # error only where the texture is visible: the gray of transparent pixels does not matter
+        error = max(max(abs(d[0] - o[0]) * o[1], abs(d[1] - o[1]))
+                    for drow, orow in zip(decoded, levels[0]) for d, o in zip(drow, orow))
+        print(f"Wrote {path} ({SIZE}x{SIZE}, DXT5, {len(levels)} mipmap levels, max error {error * 255:.1f}/255)")
         if path == OUTPUT and len(sys.argv) > 1:
-            write_png(sys.argv[1], levels[0])
+            write_png(sys.argv[1], decoded)
             print(f"Preview {sys.argv[1]}")
 
 

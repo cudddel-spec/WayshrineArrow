@@ -1,3 +1,8 @@
+[B]0.2.2[/B]
+[LIST]
+[*]Arrow textures are DXT5 compressed (a quarter of the size before).
+[/LIST]
+
 [B]0.2.1[/B]
 [LIST]
 [*]Fixed: the tilted 3D arrow looked darker than the chosen color, because its edge was drawn on top of it.

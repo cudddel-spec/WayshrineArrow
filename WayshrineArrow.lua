@@ -5,7 +5,7 @@ local WA = WayshrineArrow
 
 local ADDON_NAME = "WayshrineArrow"
 WA.name = ADDON_NAME
-WA.version = "0.2.1"
+WA.version = "0.2.2"
 
 local EM = EVENT_MANAGER
 local UPDATE_NAME = ADDON_NAME .. "_Update"
