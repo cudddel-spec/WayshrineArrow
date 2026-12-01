@@ -40,6 +40,12 @@ A small, movable 3D arrow on your HUD points in a straight line to the nearest w
 [*]Settings are separate for each server (EU/NA) and account. Optionally every character gets its own settings ("Same settings for all characters" off, or /wsarrow character), and you can copy the settings of another character or the account-wide ones.
 [/LIST]
 
+[B]Credits[/B]
+[LIST]
+[*]LibGPS by sirinsidiator & votan and HarvestMap by Shinni – how to convert world positions to map coordinates (GetNormalizedWorldPosition), used for the map scale
+[*]ZeniMax Online Studios' ESO UI source code (housing editor) – reading the camera orientation for the 3D tilt
+[/LIST]
+
 [SIZE="3"][B]Deutsch[/B][/SIZE]
 
 [COLOR="Orange"][B]KI-Hinweis:[/B] Der Code dieses Addons wurde mit Hilfe eines KI-Assistenten (Claude von Anthropic) geschrieben. Der Autor hat ihn geprüft, im Spiel getestet und ist dafür verantwortlich.[/COLOR]
@@ -78,4 +84,10 @@ Ein kleiner, verschiebbarer 3D-Pfeil im HUD zeigt in Luftlinie zum nächsten Weg
 [*]Der Pfeil nutzt die Karte, auf der du bist. In einer Stadt mit eigener Karte zeigt er auf die Wegschreine dieser Stadtkarte.
 [*]Gebäude werden an ihrer Tür erkannt. Loggt sich ein Charakter zum allerersten Mal in einem Gebäude ein, bleibt der Pfeil sichtbar, bis du einmal hinaus- und wieder hineingegangen bist; danach merkt sich das Addon das, auch über Logins hinweg.
 [*]Einstellungen sind je Server (EU/NA) und Account getrennt. Wahlweise bekommt jeder Charakter eigene Einstellungen („Gleiche Einstellungen für alle Charaktere“ aus, oder /wsarrow character), und du kannst die Einstellungen eines anderen Charakters oder die accountweiten übernehmen.
+[/LIST]
+
+[B]Credits[/B]
+[LIST]
+[*]LibGPS von sirinsidiator & votan und HarvestMap von Shinni – wie man Weltpositionen in Kartenkoordinaten umrechnet (GetNormalizedWorldPosition), genutzt für den Kartenmaßstab
+[*]ESO-UI-Quellcode von ZeniMax Online Studios (Wohnungseditor) – Auslesen der Kameraausrichtung für die 3D-Neigung
 [/LIST]

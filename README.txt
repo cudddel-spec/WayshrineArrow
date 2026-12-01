@@ -59,6 +59,13 @@ Buildings are recognized by their door. If a character logs in inside a
 building for the very first time, the arrow is shown until you walk out and
 in once; after that it is remembered, also across logins.
 
+Credits:
+- LibGPS by sirinsidiator & votan and HarvestMap by Shinni: how to convert
+  world positions to map coordinates (GetNormalizedWorldPosition), used for
+  the map scale
+- ZeniMax Online Studios' ESO UI source code (housing editor): reading the
+  camera orientation for the 3D tilt
+
 --- Deutsch ---
 
 Ein kleiner, verschiebbarer Pfeil im HUD zeigt in Luftlinie zum nächsten
@@ -114,3 +121,10 @@ Befehle (die Schlüsselwörter sind in jeder Sprache englisch):
 Gebäude werden an ihrer Tür erkannt. Loggt sich ein Charakter zum allerersten
 Mal in einem Gebäude ein, bleibt der Pfeil sichtbar, bis du einmal hinaus- und
 wieder hineingehst; danach merkt sich das Addon das, auch über Logins hinweg.
+
+Credits:
+- LibGPS von sirinsidiator & votan und HarvestMap von Shinni: wie man
+  Weltpositionen in Kartenkoordinaten umrechnet (GetNormalizedWorldPosition),
+  genutzt für den Kartenmaßstab
+- ESO-UI-Quellcode von ZeniMax Online Studios (Wohnungseditor): Auslesen der
+  Kameraausrichtung für die 3D-Neigung
