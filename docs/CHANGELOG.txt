@@ -1,3 +1,9 @@
+[B]0.3.0[/B]
+[LIST]
+[*]New setting "Shape": arrow, arrow with shaft or a simple compass rose (its bright point shows the direction), also /wsarrow shape.
+[*]New setting "Show in cities", off by default: on city maps the arrow is hidden, since you usually know where the city's wayshrine is. Also /wsarrow city.
+[/LIST]
+
 [B]0.2.2[/B]
 [LIST]
 [*]Arrow textures are DXT5 compressed (a quarter of the size before).

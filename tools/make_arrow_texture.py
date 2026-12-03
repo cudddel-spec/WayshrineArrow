@@ -1,11 +1,12 @@
-"""Draws the arrow textures (DDS, DXT5 compressed as ESOUI recommends):
-  textures/arrow.dds       the arrow, white with a darker rim
-  textures/arrow_body.dds  the same shape without rim, for the copies that form the side of the arrow
+"""Draws the textures of the arrow shapes (DDS, DXT5 compressed as ESOUI recommends), for each shape:
+  textures/<name>.dds       the shape, white with a darker rim
+  textures/<name>_body.dds  the same shape without rim, for the copies that form its side
 
-Usage (from the repository folder):  python tools/make_arrow_texture.py [preview.png]
+Shapes: arrow (navigation arrow), arrow_shaft (block arrow with shaft), compass (simple compass rose).
 
-The arrow is a navigation arrow pointing up (north), white with a darker rim, so the addon can tint it with
-SetColor. It has no light direction drawn in: the texture is rotated freely, and a drawn highlight would turn
+Usage (from the repository folder):  python tools/make_arrow_texture.py [preview folder]
+
+Every shape points up (north), white with a darker rim, so the addon can tint it with SetColor. It has no light direction drawn in: the texture is rotated freely, and a drawn highlight would turn
 with it (seen from below when the arrow points backwards). The 3D look comes from the addon (tilt and copies).
 
 The textures are only gray with alpha, so the DXT5 color endpoints lie on the gray line. The written file is decoded
@@ -22,12 +23,21 @@ SAMPLES = 8               # supersampling per axis for smooth edges
 RIM_WIDTH = 0.025         # width of the darker rim, relative to the texture size
 RIM_GRAY = 0.55           # brightness of the rim (multiplied with the arrow color in game)
 
-# tip, right corner, notch, left corner (x to the right, y down, 0..1)
-POLYGON = [(0.5, 0.06), (0.84, 0.88), (0.5, 0.70), (0.16, 0.88)]
+MAX_RADIUS = 0.49         # every point stays this close to the middle, so the rotated texture is never cut off
+COMPASS_SIDE_GRAY = 0.7   # brightness of the east, south and west points of the compass rose
+
+# x to the right, y down, 0..1
+SHAPES = {
+    # tip, right corner, notch, left corner
+    "arrow": [(0.5, 0.06), (0.84, 0.88), (0.5, 0.70), (0.16, 0.88)],
+    # tip, right end of the head, shaft (right top, right bottom, left bottom, left top), left end of the head
+    "arrow_shaft": [(0.5, 0.04), (0.90, 0.48), (0.67, 0.48), (0.67, 0.96), (0.33, 0.96), (0.33, 0.48), (0.10, 0.48)],
+    # four points around the middle, north longer than the others; turns around the middle, not its centroid
+    "compass": [(0.5, 0.03), (0.60, 0.40), (0.86, 0.5), (0.60, 0.60), (0.5, 0.86), (0.40, 0.60),
+                (0.14, 0.5), (0.40, 0.40)],
+}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTPUT = os.path.join(ROOT, "textures", "arrow.dds")
-OUTPUT_BODY = os.path.join(ROOT, "textures", "arrow_body.dds")
 
 
 def centered(points):
@@ -40,6 +50,18 @@ def centered(points):
         cy += (y1 + y2) * cross
     cx, cy = cx / (3 * area), cy / (3 * area)
     return [(x + 0.5 - cx, y + 0.5 - cy) for x, y in points]
+
+
+def fitted(points):
+    """Shrinks the polygon around the middle if a point lies farther than MAX_RADIUS from it."""
+    radius = max(((x - 0.5) ** 2 + (y - 0.5) ** 2) ** 0.5 for x, y in points)
+    factor = min(1.0, MAX_RADIUS / radius)
+    return [(0.5 + (x - 0.5) * factor, 0.5 + (y - 0.5) * factor) for x, y in points]
+
+
+def compass_fill(x, y):
+    """The north point of the compass rose is bright, the others darker: the main direction is clear."""
+    return 1.0 if y < 0.5 and abs(x - 0.5) < 0.5 - y else COMPASS_SIDE_GRAY
 
 
 def inside(points, x, y):
@@ -60,8 +82,8 @@ def edge_distance(points, x, y):
     return best
 
 
-def draw(points, rim_gray):
-    """Returns rows of (gray, alpha) pairs, both 0..1."""
+def draw(points, rim_gray, fill=lambda x, y: 1.0):
+    """Returns rows of (gray, alpha) pairs, both 0..1. The rim is rim_gray times the fill brightness."""
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
     pixels = []
@@ -77,7 +99,8 @@ def draw(points, rim_gray):
                         y = (row + (sy + 0.5) / SAMPLES) / SIZE
                         if inside(points, x, y):
                             coverage += 1
-                            gray_sum += rim_gray if edge_distance(points, x, y) < RIM_WIDTH else 1.0
+                            gray = fill(x, y)
+                            gray_sum += gray * rim_gray if edge_distance(points, x, y) < RIM_WIDTH else gray
             n = SAMPLES * SAMPLES
             # transparent pixels get the edge brightness, so filtering at the edge does not blend in black
             line.append((gray_sum / coverage if coverage else rim_gray, coverage / n))
@@ -199,9 +222,18 @@ def write_png(path, pixels, background=(90, 120, 160)):
 
 
 def main():
-    points = centered(POLYGON)
-    for path, rim_gray in ((OUTPUT, RIM_GRAY), (OUTPUT_BODY, 1.0)):
-        levels = [draw(points, rim_gray)]
+    preview = sys.argv[1] if len(sys.argv) > 1 else None
+    for name, polygon in SHAPES.items():
+        points = fitted(polygon if name == "compass" else centered(polygon))
+        fill = compass_fill if name == "compass" else (lambda x, y: 1.0)
+        write_shape(name, points, fill, preview)
+
+
+def write_shape(name, points, fill, preview):
+    for suffix, rim_gray in (("", RIM_GRAY), ("_body", 1.0)):
+        path = os.path.join(ROOT, "textures", name + suffix + ".dds")
+        # the side has one color, a darker part would show up as a stripe
+        levels = [draw(points, rim_gray, fill if not suffix else (lambda x, y: 1.0))]
         while len(levels) < MIP_LEVELS:
             levels.append(downsample(levels[-1]))
         encoded = [to_dxt5(level) for level in levels]
@@ -211,9 +243,11 @@ def main():
         error = max(max(abs(d[0] - o[0]) * o[1], abs(d[1] - o[1]))
                     for drow, orow in zip(decoded, levels[0]) for d, o in zip(drow, orow))
         print(f"Wrote {path} ({SIZE}x{SIZE}, DXT5, {len(levels)} mipmap levels, max error {error * 255:.1f}/255)")
-        if path == OUTPUT and len(sys.argv) > 1:
-            write_png(sys.argv[1], decoded)
-            print(f"Preview {sys.argv[1]}")
+        if preview and not suffix:
+            os.makedirs(preview, exist_ok=True)
+            png = os.path.join(preview, name + ".png")
+            write_png(png, decoded)
+            print(f"Preview {png}")
 
 
 if __name__ == "__main__":

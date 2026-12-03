@@ -9,10 +9,12 @@ A small, movable 3D arrow on your HUD points in a straight line to the nearest w
 [LIST]
 [*]Target: nearest wayshrine, nearest [B]unknown[/B] wayshrine (great for exploring – after you discover one, the arrow turns to the next) or nearest known one
 [*][B]3D look:[/B] the arrow lies flat and turns in the horizontal plane. The tilt follows your camera – look down and you see it from above, look up and you see it from below (adjustable, 0 = flat 2D arrow)
+[*]Three shapes: arrow, arrow with shaft or a simple compass rose
 [*]Optional below the arrow: name, status (known / unknown) and distance
 [*]Separate colors for known and unknown wayshrines, size, text size, opacity
 [*]Hidden in delves, public and group dungeons, arenas, the Infinite Archive, trials, battlegrounds and houses
 [*]Hidden inside buildings you enter through a door (inns, banks, shops ...)
+[*]Hidden in cities by default (you usually know where their wayshrine is) – can be switched on
 [*]Optionally hidden in combat or when you are close to the wayshrine
 [*]Keybinds: show/hide, switch target
 [*]Settings menu with LibAddonMenu-2.0 (optional) – every setting is also available as a chat command
@@ -24,7 +26,8 @@ A small, movable 3D arrow on your HUD points in a straight line to the nearest w
 [*][B]/wsarrow unlock[/B] – drag the arrow with the mouse, then [B]/wsarrow lock[/B]; [B]/wsarrow reset[/B] – start position
 [*][B]/wsarrow target [all | unknown | known][/B] – what the arrow points to (no value: next one)
 [*][B]/wsarrow name | status | distance [on | off][/B] – text below the arrow (no value: switch)
-[*][B]/wsarrow combat [on | off][/B] – hide in combat
+[*][B]/wsarrow combat [on | off][/B] – hide in combat, [B]/wsarrow city [on | off][/B] – show in cities
+[*][B]/wsarrow shape [arrow | shaft | compass][/B] – arrow, arrow with shaft or compass rose (no value: next one)
 [*][B]/wsarrow near <0-100>[/B] – hide when closer than this many meters (0 = never)
 [*][B]/wsarrow size <24-160>[/B], [B]tilt <0-70>[/B], [B]font <12-36>[/B], [B]alpha <20-100>[/B] – arrow size, 3D tilt in degrees (0 = flat), text size, opacity in %
 [*][B]/wsarrow color known | unknown <RRGGBB | reset>[/B] – colors, e.g. [I]/wsarrow color unknown FFC740[/I]
@@ -35,7 +38,7 @@ A small, movable 3D arrow on your HUD points in a straight line to the nearest w
 
 [B]Notes[/B]
 [LIST]
-[*]The arrow uses the map you are on. In a city with its own map it points to the wayshrines of that city map.
+[*]The arrow uses the map you are on. In a city with its own map it is hidden, unless "Show in cities" is on; then it points to the wayshrines of that city map.
 [*]Buildings are recognized by their door. If a character logs in inside a building for the very first time, the arrow is shown until you have walked out and in once; after that it is remembered, also across logins.
 [*]Settings are separate for each server (EU/NA) and account. Optionally every character gets its own settings ("Same settings for all characters" off, or /wsarrow character), and you can copy the settings of another character or the account-wide ones.
 [/LIST]
@@ -55,10 +58,12 @@ Ein kleiner, verschiebbarer 3D-Pfeil im HUD zeigt in Luftlinie zum nächsten Weg
 [LIST]
 [*]Ziel: nächster Wegschrein, nächster [B]unbekannter[/B] (ideal zum Erkunden – nach der Entdeckung zeigt der Pfeil auf den nächsten) oder nächster bekannter
 [*][B]3D-Darstellung:[/B] Der Pfeil liegt flach und dreht sich in der Waagerechten. Die Neigung folgt der Kamera – beim Blick nach unten siehst du ihn von oben, beim Blick nach oben von unten (einstellbar, 0 = flacher 2D-Pfeil)
+[*]Drei Formen: Pfeil, Pfeil mit Schaft oder schlichte Kompassrose
 [*]Wahlweise unter dem Pfeil: Name, Status (bekannt / unbekannt) und Entfernung
 [*]Eigene Farben für bekannte und unbekannte Wegschreine, Größe, Textgröße, Deckkraft
 [*]Keine Anzeige in Gewölben, öffentlichen Verliesen, Gruppenverliesen, Arenen, dem Endlosen Archiv, Prüfungen, Schlachtfeldern und Häusern
 [*]Keine Anzeige in Gebäuden, die man durch eine Tür betritt (Gasthäuser, Banken, Läden ...)
+[*]In Städten standardmäßig ausgeblendet (dort kennt man den Wegschrein meist) – einschaltbar
 [*]Wahlweise ausgeblendet im Kampf oder nahe am Wegschrein
 [*]Tastenbelegungen: ein-/ausblenden, Ziel wechseln
 [*]Einstellungsmenü mit LibAddonMenu-2.0 (optional) – jede Einstellung geht auch als Chat-Befehl
@@ -70,7 +75,8 @@ Ein kleiner, verschiebbarer 3D-Pfeil im HUD zeigt in Luftlinie zum nächsten Weg
 [*][B]/wsarrow unlock[/B] – Pfeil mit der Maus verschieben, danach [B]/wsarrow lock[/B]; [B]/wsarrow reset[/B] – Startposition
 [*][B]/wsarrow target [all | unknown | known][/B] – Ziel: alle / unbekannte / bekannte Wegschreine (ohne Wert: nächstes)
 [*][B]/wsarrow name | status | distance [on | off][/B] – Text unter dem Pfeil (ohne Wert: umschalten)
-[*][B]/wsarrow combat [on | off][/B] – im Kampf ausblenden
+[*][B]/wsarrow combat [on | off][/B] – im Kampf ausblenden, [B]/wsarrow city [on | off][/B] – in Städten anzeigen
+[*][B]/wsarrow shape [arrow | shaft | compass][/B] – Pfeil, Pfeil mit Schaft oder Kompassrose (ohne Wert: nächste)
 [*][B]/wsarrow near <0-100>[/B] – ausblenden näher als so viele Meter (0 = nie)
 [*][B]/wsarrow size <24-160>[/B], [B]tilt <0-70>[/B], [B]font <12-36>[/B], [B]alpha <20-100>[/B] – Pfeilgröße, 3D-Neigung in Grad (0 = flach), Textgröße, Deckkraft in %
 [*][B]/wsarrow color known | unknown <RRGGBB | reset>[/B] – Farben, z. B. [I]/wsarrow color unknown FFC740[/I]
@@ -81,7 +87,7 @@ Ein kleiner, verschiebbarer 3D-Pfeil im HUD zeigt in Luftlinie zum nächsten Weg
 
 [B]Hinweise[/B]
 [LIST]
-[*]Der Pfeil nutzt die Karte, auf der du bist. In einer Stadt mit eigener Karte zeigt er auf die Wegschreine dieser Stadtkarte.
+[*]Der Pfeil nutzt die Karte, auf der du bist. In einer Stadt mit eigener Karte ist er ausgeblendet, außer „In Städten anzeigen“ ist an; dann zeigt er auf die Wegschreine dieser Stadtkarte.
 [*]Gebäude werden an ihrer Tür erkannt. Loggt sich ein Charakter zum allerersten Mal in einem Gebäude ein, bleibt der Pfeil sichtbar, bis du einmal hinaus- und wieder hineingegangen bist; danach merkt sich das Addon das, auch über Logins hinweg.
 [*]Einstellungen sind je Server (EU/NA) und Account getrennt. Wahlweise bekommt jeder Charakter eigene Einstellungen („Gleiche Einstellungen für alle Charaktere“ aus, oder /wsarrow character), und du kannst die Einstellungen eines anderen Charakters oder die accountweiten übernehmen.
 [/LIST]
